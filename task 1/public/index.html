@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Task 1 - Node + Postgres + Redis</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .up { background: #dcfce7; color: #166534; }
+    .down { background: #fee2e2; color: #991b1b; }
+    form { display: flex; gap: 0.5rem; }
+    input { flex: 1; padding: 0.5rem; }
+    button { padding: 0.5rem 1rem; cursor: pointer; }
+    ul { padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>DevOps Task 1</h1>
+  <p>Express + PostgreSQL + Redis demo app.</p>
+
+  <div class="card">
+    <strong>Health Check:</strong>
+    <span id="health-status">Checking...</span>
+  </div>
+
+  <div class="card">
+    <strong>Redis Visit Counter:</strong>
+    <span id="visit-count">-</span>
+  </div>
+
+  <div class="card">
+    <strong>PostgreSQL Notes:</strong>
+    <form id="note-form">
+      <input id="note-input" type="text" placeholder="Write a note..." required />
+      <button type="submit">Save</button>
+    </form>
+    <ul id="notes-list"></ul>
+  </div>
+
+  <script>
+    async function loadHealth() {
+      const el = document.getElementById('health-status');
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        el.innerHTML =
+          `Postgres: <span class="badge ${data.postgres === 'up' ? 'up' : 'down'}">${data.postgres}</span> ` +
+          `Redis: <span class="badge ${data.redis === 'up' ? 'up' : 'down'}">${data.redis}</span>`;
+      } catch {
+        el.textContent = 'Unavailable';
+      }
+    }
+
+    async function loadData() {
+      const visitsEl = document.getElementById('visit-count');
+      const notesEl = document.getElementById('notes-list');
+      try {
+        const res = await fetch('/api/data');
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        visitsEl.textContent = data.visits;
+        notesEl.innerHTML = '';
+        for (const note of data.notes) {
+          const li = document.createElement('li');
+          li.textContent = note.text;
+          notesEl.appendChild(li);
+        }
+      } catch {
+        visitsEl.textContent = 'Unavailable';
+      }
+    }
+
+    document.getElementById('note-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('note-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const res = await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+
+      if (res.ok) {
+        input.value = '';
+        await loadData();
+      }
+    });
+
+    loadHealth();
+    loadData();
+  </script>
+</body>
+</html>
