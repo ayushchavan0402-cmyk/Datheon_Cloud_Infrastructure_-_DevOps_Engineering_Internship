@@ -6,6 +6,8 @@ RUN npm ci --omit=dev
 
 # Stage 2: final image
 FROM node:24-alpine
+RUN apk upgrade --no-cache
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules

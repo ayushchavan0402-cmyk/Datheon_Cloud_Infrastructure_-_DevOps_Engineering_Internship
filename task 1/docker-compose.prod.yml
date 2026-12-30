@@ -1,0 +1,12 @@
+services:
+  app:
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  db:
+    restart: unless-stopped
+
+  cache:
+    restart: unless-stopped
