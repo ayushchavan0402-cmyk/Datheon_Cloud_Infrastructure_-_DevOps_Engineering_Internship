@@ -89,3 +89,11 @@ The stack was tested locally with both Compose files (`docker compose -f docker-
 - **Local Trivy scan (`aquasec/trivy:0.77.0`):** Scanned `task2-app:latest` with `--severity HIGH,CRITICAL --exit-code 1` and exited `0` with `0` HIGH or CRITICAL vulnerabilities across Alpine and all production Node packages.
 
 > **Note on GitHub Actions status & 3-minute target:** The workflow in `.github/workflows/ci-cd.yml` has not been pushed or executed on GitHub Actions yet. Passing status on GitHub and whether the full run completes under the 3-minute target still need to be confirmed from the live GitHub Actions run after pushing.
+
+## GitHub Actions result
+
+The first run on 31 December 2026 passed all jobs in 2m 20s.
+
+![Pipeline](screenshots/pipeline.png)
+
+![Discord alert](screenshots/discord.png)
